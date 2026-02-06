@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Be My Valentine? 🕷️🥁</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Pacifico', cursive;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      border-radius: 30px;
+      padding: 50px 40px;
+      text-align: center;
+      width: 92%;
+      max-width: 600px;
+      border: 5px solid #e31c23;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      animation: fadeIn 0.6s ease;
+      position: relative;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    h1 {
+      color: #e31c23;
+      font-size: 2.6em;
+      margin: 15px 0;
+    }
+
+    .question {
+      font-size: 1.8em;
+      margin: 25px 0;
+      color: #333;
+    }
+
+    .note {
+      font-size: 1.3em;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .spider {
+      font-size: 80px;
+      animation: swing 2s infinite;
+      display: inline-block;
+    }
+
+    @keyframes swing {
+      0%,100% { transform: rotate(-10deg); }
+      50% { transform: rotate(10deg); }
+    }
+
+    .buttons {
+      position: relative;
+      height: 125px;
+      margin-top: 30px;
+    }
+
+    button {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.3em;
+      padding: 15px 40px;
+      border-radius: 15px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transition: transform 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    #yes {
+      background: linear-gradient(135deg, #e31c23, #ff6b6b);
+      color: white;
+      position: relative;
+      z-index: 2;
+    }
+
+    #no {
+      background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+      color: white;
+      position: absolute;
+      left: 60%;
+      top: 0;
+      z-index: 1;
+    }
+
+    .celebration { display: none; }
+
+    .celebration h2 {
+      font-size: 4em;
+      color: #e31c23;
+      animation: bounce 1s infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .heart {
+      position: absolute;
+      opacity: 0;
+      animation-name: float;
+      animation-timing-function: ease-in-out;
+      animation-fill-mode: forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes float {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-1100px) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- GitHub Pages friendly filename -->
+<audio id="music" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="hearts" id="hearts"></div>
+
+<div class="card" id="card">
+
+  <div id="question">
+    <div class="spider">🕷️</div>
+    <h1>Hey Drummer Boy 🥁</h1>
+    <p class="question">Would you be my Valentine?</p>
+    <p class="note" id="note">No pressure 👀</p>
+
+    <div class="buttons" id="buttons">
+      <button id="yes">YES 💕</button>
+      <button id="no">No</button>
+    </div>
+  </div>
+
+  <div class="celebration" id="celebration">
+    <h2>YESSSS!! 🎉🎉🎉</h2>
+    <p style="font-size:2.4em;">💖💘💞💗💓💝💕🫶✨</p>
+    <p style="font-size:2.2em;">Okay period 💃🏾✨🥁🎶🔥</p>
+    <p style="font-size:2.2em;">Uno date? 🎴😌💌👀</p>
+    <p style="font-size:2.4em;">🕷️❤️🥁🎵🎶🕸️✨💃🏾🎉🔥💘</p>
+  </div>
+
+</div>
+
+<script>
+  const yes = document.getElementById('yes');
+  const no = document.getElementById('no');
+  const note = document.getElementById('note');
+  const question = document.getElementById('question');
+  const celebration = document.getElementById('celebration');
+  const buttons = document.getElementById('buttons');
+  const hearts = document.getElementById('hearts');
+  const music = document.getElementById('music');
+
+  let noClicks = 0;
+  let noAttempts = 0; // tracks if he tried
+  let yesGrow = 1;
+
+  const yesTexts = [
+    "YES 💕",
+    "Okay yes 😌",
+    "Absolutely 💘",
+    "Say less 🥁",
+    "YES YES YES 🕷️",
+    "Fineeee yes 😏",
+    "You won 😭💖"
+  ];
+
+  // Mobile-safe: start music only after a user action
+  document.body.addEventListener('pointerdown', () => {
+    music.play().catch(()=>{});
+  }, { once:true });
+
+  no.addEventListener('click', (e) => {
+    noAttempts++;
+    noClicks++;
+
+    if (noClicks === 1) {
+      note.textContent = "Try again 👀";
+      return;
+    }
+
+    e.preventDefault();
+    moveNo();
+    growYes();
+  });
+
+  // Use pointerenter for desktop + touchstart for mobile “run away”
+  no.addEventListener('pointerenter', () => {
+    if (noClicks >= 2) { noAttempts++; moveNo(); growYes(); }
+  });
+
+  no.addEventListener('touchstart', (e) => {
+    if (noClicks >= 2) { noAttempts++; moveNo(); growYes(); }
+  }, { passive: true });
+
+  function moveNo() {
+    const maxX = Math.max(0, buttons.offsetWidth - no.offsetWidth);
+    const x = Math.random() * maxX;
+    const y = Math.random() * 70;
+    no.style.left = x + 'px';
+    no.style.top = y + 'px';
+  }
+
+  function growYes() {
+    yesGrow += 0.15;
+    yes.style.transform = `scale(${yesGrow})`;
+    yes.textContent = yesTexts[Math.min(noClicks, yesTexts.length - 1)];
+  }
+
+  yes.addEventListener('click', () => {
+    question.style.display = 'none';
+    celebration.style.display = 'block';
+
+    // louder after YES
+    music.volume = 0.9;
+
+    // MORE floating emojis
+    heartsExplode(80);
+
+    // you can see this in console if you want
+    console.log("No attempts:", noAttempts);
+  });
+
+  function heartsExplode(count = 60) {
+    const emojis = [
+      '❤️','💖','💘','💗','💓','💞','💝','💕','💟','🫶',
+      '🥁','🎶','🎵','🎼','🎧','🎤',
+      '🕷️','🕸️',
+      '✨','🌟','⭐️','💫','🎉','🎊','🔥',
+      '💌','👀','😌','😍','😘','🤭',
+      '🌹','🫧','🍓','🍯','🧁','🍫','🍬',
+      '🌈','💐','🪩','🥂'
+    ];
+
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+        h.style.left = (Math.random() * 100) + '%';
+        h.style.top = (85 + Math.random() * 10) + '%';
+
+        // random size + speed
+        const size = 28 + Math.random() * 44;      // 28px - 72px
+        h.style.fontSize = size + 'px';
+
+        const duration = 2.0 + Math.random() * 3.2; // 2.0s - 5.2s
+        h.style.animationDuration = duration + 's';
+
+        hearts.appendChild(h);
+        setTimeout(() => h.remove(), (duration * 1000) + 200);
+      }, i * 25); // faster spawn
+    }
+  }
+</script>
+
+</body>
+</html>
